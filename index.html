@@ -3,559 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HOME TEMPERATURE MONITOR</title>
+<title>Home temperature monitor</title>
 
 <style>
 :root {
   color-scheme: dark;
-  --bg: #080d18;
-  --panel: #111a2b;
-  --panel2: #162238;
-  --line: #263650;
-  --text: #edf4ff;
-  --muted: #9aabc3;
-  --cyan: #42d9f5;
-  --green: #7de3a5;
-  --warn: #9db4ff;
-  --blue: #8fa8ff;
-  --accent: #9db4ff;
-  --red: #ff6878;
-  --ice: #a9e6ff;
+  --bg: #121416;
+  --surface: #181b1e;
+  --line: #2a2e33;
+  --line-strong: #3d434a;
+  --text: #e6e8ea;
+  --muted: #8b9299;
+  --ok: #6fbf8e;
+  --warn: #e3a73b;
+  --bad: #e5594f;
+  --s1: #e3a73b;
+  --s2: #6fa3c7;
+  --s3: #8fb59a;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
 }
-
 * { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); }
+.container { width: calc(100% - 40px); max-width: 1120px; margin: 28px auto 48px; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
-body {
-  margin: 0;
-  background: radial-gradient(ellipse at top, #14213a 0%, var(--bg) 55%);
-  color: var(--text);
-  font: 15px/1.5 system-ui, sans-serif;
-}
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line-strong); }
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; letter-spacing: 0; }
+.subtitle { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-.container {
-  width: calc(100% - 40px);
-  max-width: 1100px;
-  margin: 28px auto 50px;
-}
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 22px;
-}
-
-h1 {
-  font-size: 23px;
-  margin: 0 0 7px;
-  letter-spacing: 1px;
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-button {
-  border: 1px solid var(--line);
-  background: var(--panel2);
-  color: var(--text);
-  padding: 10px 15px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  box-shadow: 0 3px 9px rgba(0,0,0,.22);
-}
-
-button:hover {
-  border-color: var(--cyan);
-  box-shadow: 0 4px 13px rgba(0,0,0,.35);
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 20px;
-  padding: 8px 12px;
-  font-size: 12px;
-  color: var(--muted);
-  box-shadow: 0 3px 10px rgba(0,0,0,.25);
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--muted);
-  display: inline-block;
-}
-
-.dot.green { background: var(--green); }
-.dot.red { background: var(--red); }
+button { border: 1px solid var(--line-strong); background: transparent; color: var(--text); padding: 7px 12px; border-radius: 2px; cursor: pointer; font: 13px var(--sans); }
+button:hover { background: var(--surface); border-color: var(--muted); }
+.status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 0; font: 12px var(--mono); color: var(--text); }
+.dot { width: 8px; height: 8px; border-radius: 1px; background: var(--muted); display: inline-block; }
+.dot.green { background: var(--ok); }
+.dot.red { background: var(--bad); }
 .dot.warn { background: var(--warn); }
 
-.section-title {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 25px 0 12px;
-  letter-spacing: .5px;
-}
+.range { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 2px; }
+.range button { border: 0; border-radius: 0; color: var(--muted); padding: 7px 12px; font-family: var(--mono); font-size: 12px; }
+.range button + button { border-left: 1px solid var(--line-strong); }
+.range button.active { background: var(--text); color: var(--bg); }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 13px;
-}
+.section-title { font-size: 13px; font-weight: 600; color: var(--text); margin: 36px 0 10px; }
 
-.card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 17px;
-  min-width: 0;
-  box-shadow: 0 5px 18px rgba(0,0,0,.28);
-}
-
-.card-label {
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 12px;
-}
-
-.temperature {
-  font-size: 33px;
-  font-weight: bold;
-  letter-spacing: -1px;
-}
-
-.unit {
-  font-size: 17px;
-  color: var(--muted);
-  margin-left: 3px;
-}
-
-.card-bottom {
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.value-large {
-  font-size: 21px;
-  font-weight: bold;
-}
-
-.good { color: var(--green); }
+/* Live readings: one ruled strip, not a row of cards */
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+.card { padding: 14px 16px 14px 16px; min-width: 0; border-left: 1px solid var(--line); }
+.card:first-child { border-left: 0; padding-left: 0; }
+.card-label { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.temperature { font: 500 34px/1 var(--mono); letter-spacing: -1px; }
+.unit { font: 14px var(--mono); color: var(--muted); margin-left: 4px; }
+.card-bottom { margin-top: 10px; font-size: 12px; color: var(--muted); }
+.value-large { font: 500 20px/1.2 var(--mono); }
+.card.c-cyan .temperature { color: var(--s1); }
+.card.c-green .temperature { color: var(--s2); }
+.card.c-blue .temperature { color: var(--s3); }
+.trend { display: block; min-height: 18px; margin-top: 6px; font: 12px var(--mono); color: var(--muted); }
+.good { color: var(--ok); }
 .okay { color: var(--warn); }
-.bad { color: var(--red); }
+.bad { color: var(--bad); }
 .neutral { color: var(--muted); }
 
-.warning-banner {
-  display: none;
-  border: 1px solid var(--warn);
-  background: #1a2547;
-  color: #cfdbff;
-  padding: 13px 16px;
-  border-radius: 10px;
-  margin-top: 15px;
-  font-size: 13px;
-  box-shadow: 0 5px 18px rgba(0,0,0,.28);
-}
+.warning-banner { display: none; border-left: 3px solid var(--warn); background: var(--surface); padding: 10px 14px; margin-top: 16px; font-size: 13px; }
+.warning-banner.critical { border-left-color: var(--bad); }
 
-.warning-banner.critical {
-  border-color: var(--red);
-  background: #351b25;
-  color: #ffb5bc;
-}
+/* Panels: a heading over a rule, no box */
+.panel { border-top: 1px solid var(--line); padding: 14px 0 0; margin-top: 18px; }
+.panel-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.panel-heading h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.panel-note { color: var(--muted); font: 12px var(--mono); }
+div.panel-note { font-family: var(--sans); }
+.chart-wrap { position: relative; width: 100%; height: 340px; }
+canvas { touch-action: pan-y; width: 100%; height: 100%; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+.legend-item { display: flex; align-items: center; gap: 8px; }
+.legend-line { width: 18px; height: 2px; }
 
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 18px;
-  margin-top: 15px;
-  box-shadow: 0 5px 20px rgba(0,0,0,.30);
-}
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 560px; }
+.setting label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.setting input { width: 100%; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 2px; padding: 9px 10px; color: var(--text); font: 15px var(--mono); }
+.setting-help { color: var(--muted); font-size: 12px; margin-top: 14px; line-height: 1.55; max-width: 76ch; }
 
-.panel-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 15px;
-}
+/* System health: label/value pairs on a shared rule */
+.system-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+.system-value { font: 500 15px/1.3 var(--mono); margin-top: 2px; overflow-wrap: anywhere; }
 
-.panel-heading h2 {
-  font-size: 15px;
-  margin: 0;
-}
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font: 12px var(--mono); }
+th { color: var(--muted); font: 500 12px var(--sans); text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line-strong); }
+td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+tbody tr:hover td { background: var(--surface); }
+td.nowrap { white-space: nowrap; }
+td.ev-text { min-width: 260px; font-family: var(--sans); font-size: 13px; }
 
-.panel-note {
-  color: var(--muted);
-  font-size: 12px;
-}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+button.chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; font: 12px var(--mono); color: var(--muted); }
+button.chip b { color: var(--text); font-weight: 500; }
+button.chip.active { background: var(--text); border-color: var(--text); color: var(--bg); }
+button.chip.active b { color: var(--bg); }
+button.chip.zero { opacity: .5; }
+.tag { display: inline-block; min-width: 82px; font: 500 11px var(--mono); padding: 2px 8px; border: 1px solid currentColor; border-radius: 2px; color: var(--muted); }
+.tag.info { color: var(--ok); }
+.tag.warn { color: var(--warn); }
+.tag.bad { color: var(--bad); }
 
-.chart-wrap {
-  position: relative;
-  width: 100%;
-  height: 350px;
-}
+.footer { color: var(--muted); font: 12px var(--mono); margin-top: 36px; padding-top: 12px; border-top: 1px solid var(--line); }
 
-canvas {
-  touch-action: pan-y;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+/* Login */
+body:not(.logged-in) .container { display: none; }
+#loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+body.logged-in #loginScreen { display: none; }
+.login-card { width: 100%; max-width: 360px; padding: 24px 0 0; border-top: 2px solid var(--text); }
+.login-card h1 { font-size: 18px; margin-bottom: 4px; }
+.login-subtitle { color: var(--muted); font: 12px var(--mono); margin-bottom: 22px; }
+.login-card label { display: block; margin: 14px 0 6px; color: var(--muted); font-size: 12px; }
+.login-card input { width: 100%; padding: 10px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--text); font: inherit; }
+.login-card button { width: 100%; margin-top: 20px; padding: 10px; background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.login-card button:hover { background: #fff; }
+#loginMessage { min-height: 20px; margin-top: 12px; color: var(--bad); font-size: 12px; }
+.login-foot { margin-top: 20px; color: var(--muted); font-size: 12px; }
 
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.legend-line {
-  width: 19px;
-  height: 3px;
-  border-radius: 2px;
-}
-
-.settings-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px;
-}
-
-.setting label {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  margin-bottom: 8px;
-}
-
-.setting input {
-  width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 11px;
-  color: var(--text);
-  font-size: 15px;
-}
-
-.setting-help {
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 9px;
-  line-height: 1.5;
-}
-
-.system-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
-}
-
-.system-value {
-  font-size: 17px;
-  font-weight: bold;
-  margin-top: 8px;
-  overflow-wrap: anywhere;
-}
-
-.table-wrap {
-  overflow-x: auto;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 620px;
-  font-size: 12px;
-}
-
-th {
-  color: var(--muted);
-  font-weight: normal;
-  text-align: left;
-  padding: 11px 9px;
-  border-bottom: 1px solid var(--line);
-}
-
-td {
-  padding: 11px 9px;
-  border-bottom: 1px solid #202d43;
-}
-
-tr:last-child td { border-bottom: none; }
-
-.footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 11px;
-  margin: 22px 0 5px;
-}
-
-.range {
-  display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 3px 9px rgba(0,0,0,.22);
-}
-
-.range button {
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: var(--panel);
-  color: var(--muted);
-  padding: 10px 14px;
-}
-
-.range button + button { border-left: 1px solid var(--line); }
-.range button.active { background: #1d2c52; color: var(--accent); }
-
-.card.c-cyan  { border-top: 3px solid var(--cyan); }
-.card.c-green { border-top: 3px solid var(--green); }
-.card.c-blue  { border-top: 3px solid var(--blue); }
-
-.trend {
-  display: block;
-  min-height: 18px;
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--accent);
-}
+/* Optional snow overlay: toggle kept, off by default */
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
 
 @media (max-width: 1000px) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid, .system-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card:nth-child(3n+1) { border-left: 0; padding-left: 0; }
 }
-
-@media (max-width: 850px) {
-  .grid, .system-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .grid .card:last-child:nth-child(odd) { grid-column: span 2; }
+@media (max-width: 700px) {
+  .grid, .system-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card:nth-child(3n+1) { border-left: 1px solid var(--line); padding-left: 16px; }
+  .card:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .card { border-top: 1px solid var(--line); }
+  .grid .card:last-child:nth-child(odd), .system-grid .card:last-child:nth-child(odd) { grid-column: span 2; }
 }
-
 @media (max-width: 520px) {
-  body { padding: 0; }
-
-  .container {
-    width: calc(100% - 26px);
-  }
-
-  h1 { font-size: 19px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .temperature { font-size: 27px; }
-  .card { padding: 13px; }
+  .container { width: calc(100% - 26px); }
+  .temperature { font-size: 28px; }
   .settings-grid { grid-template-columns: 1fr; }
-  .chart-wrap { height: 290px; }
+  .chart-wrap { height: 280px; }
 }
-
-/* -------------------------------------------------------
-   SIMPLE FRONT-END LOGIN (CASUAL ACCESS BARRIER ONLY)
-------------------------------------------------------- */
-body:not(.logged-in) .container { display: none; }
-#loginScreen {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-body.logged-in #loginScreen { display: none; }
-.login-card {
-  width: 100%;
-  max-width: 390px;
-  padding: 34px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: rgba(17, 26, 43, .96);
-  box-shadow: 0 18px 60px rgba(0,0,0,.45);
-}
-.login-mark {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  margin-bottom: 20px;
-  color: var(--cyan);
-  background: #162b40;
-  font-size: 24px;
-}
-.login-card h1 { font-size: 21px; margin-bottom: 6px; }
-.login-subtitle { color: var(--muted); font-size: 13px; margin-bottom: 25px; }
-.login-card label {
-  display: block;
-  margin: 14px 0 6px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.login-card input {
-  width: 100%;
-  padding: 12px 13px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #0b1424;
-  color: var(--text);
-  font: inherit;
-  outline: none;
-}
-.login-card input:focus { border-color: var(--cyan); }
-.login-card button {
-  width: 100%;
-  margin-top: 20px;
-  padding: 12px;
-  background: #1d2c52;
-  border-color: #40547f;
-  color: var(--text);
-  font-weight: 600;
-}
-#loginMessage { min-height: 20px; margin-top: 12px; color: var(--red); font-size: 12px; }
-.login-foot { margin-top: 22px; color: var(--muted); font-size: 11px; text-align: center; }
-
-/* -------------------------------------------------------
-   WINTER THEME
-------------------------------------------------------- */
-body {
-  position: relative;
-  display: flow-root; /* keeps the container's top margin from pushing the icicles down */
-  background:
-    radial-gradient(ellipse at 15% -5%, rgba(95,224,255,.10), transparent 50%),
-    radial-gradient(ellipse at top, #15264a 0%, var(--bg) 58%);
-  background-attachment: fixed;
-}
-
-/* slow northern-lights glow behind everything */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -20% -10% auto -10%;
-  height: 70vh;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(40% 60% at 25% 40%, rgba(80,230,200,.13), transparent 70%),
-    radial-gradient(35% 55% at 60% 30%, rgba(120,150,255,.16), transparent 70%),
-    radial-gradient(30% 50% at 85% 45%, rgba(190,120,255,.10), transparent 70%);
-  filter: blur(30px);
-  animation: aurora 22s ease-in-out infinite alternate;
-}
-@keyframes aurora {
-  from { transform: translateX(-4%) skewX(-6deg); opacity: .7; }
-  to   { transform: translateX(5%) skewX(5deg);  opacity: 1; }
-}
-
-.container, #loginScreen { position: relative; z-index: 1; }
-.container { margin-top: 46px; }
-
-/* icicles hanging from the top edge */
-.icicles {
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%;
-  height: 36px;
-  z-index: 3;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='36' viewBox='0 0 360 36'%3E%3Crect width='360' height='5' fill='rgb(190,235,255)' fill-opacity='.30'/%3E%3Cpath d='M9 4L18 22L27 4ZM38 4L44 14L50 4ZM60 4L70 30L80 4ZM93 4L100 17L107 4ZM119 4L128 24L137 4ZM152 4L158 13L164 4ZM173 4L184 34L195 4ZM207 4L214 18L221 4ZM231 4L240 26L249 4ZM262 4L268 15L274 4ZM286 4L296 31L306 4ZM317 4L324 19L331 4ZM342 4L348 13L354 4Z' fill='rgb(190,235,255)' fill-opacity='.30'/%3E%3C/svg%3E") repeat-x top left;
-  background-size: 360px 36px;
-}
-
-/* snow banks at the bottom of the page */
-.drift {
-  position: relative;
-  z-index: 1;
-  height: 60px;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='56' viewBox='0 0 360 56'%3E%3Cpath d='M0 30Q45 10 90 30T180 30T270 30T360 30V56H0Z' fill='rgb(200,235,255)' fill-opacity='.08'/%3E%3C/svg%3E") repeat-x bottom left,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='38' viewBox='0 0 240 38'%3E%3Cpath d='M0 20Q30 6 60 20T120 20T180 20T240 20V38H0Z' fill='rgb(200,235,255)' fill-opacity='.12'/%3E%3C/svg%3E") repeat-x bottom left;
-  background-size: 360px 56px, 240px 38px;
-}
-body:not(.logged-in) .drift { display: none; }
-
-/* falling snow */
-#snow {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 50;
-  pointer-events: none;
-}
-
-/* frosty headings */
-h1 {
-  background: linear-gradient(90deg, #ffffff 0%, #bfeaff 55%, #9db4ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.flake-icon {
-  width: .95em;
-  height: .95em;
-  vertical-align: -.12em;
-  margin-right: 9px;
-  color: var(--ice);
-  animation: flakeSpin 28s linear infinite;
-}
-@keyframes flakeSpin { to { transform: rotate(360deg); } }
-
-/* frosted cards */
-.card, .panel {
-  background: linear-gradient(180deg, rgba(25,40,66,.90), rgba(15,25,43,.92));
-  border-color: rgba(150,215,255,.17);
-  box-shadow: 0 5px 20px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.07);
-}
-.status-pill { border-color: rgba(150,215,255,.20); }
-button:hover { border-color: var(--ice); }
-
-/* login screen */
-.login-card {
-  border-color: rgba(150,215,255,.22);
-  background: linear-gradient(180deg, rgba(22,36,60,.96), rgba(13,22,38,.97));
-  box-shadow: 0 18px 60px rgba(0,0,0,.5), 0 0 70px rgba(95,224,255,.10),
-              inset 0 1px 0 rgba(255,255,255,.08);
-}
-.login-mark {
-  background: linear-gradient(145deg, #1a3a55, #12243a);
-  box-shadow: 0 0 24px rgba(66,217,245,.28), inset 0 1px 0 rgba(255,255,255,.12);
-}
-.login-mark svg { width: 26px; height: 26px; display: block; }
-
-@media (prefers-reduced-motion: reduce) {
-  body::before, .flake-icon { animation: none; }
-}
-
-/* last system-health card fills the empty slot */
-.system-grid .card:last-child:nth-child(3n+2) { grid-column: span 2; }
-@media (max-width: 850px) {
-  .system-grid .card:last-child:nth-child(odd) { grid-column: span 2; }
-}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 </style>
 
@@ -650,22 +240,10 @@ document.addEventListener("DOMContentLoaded", () => {
 <body>
 
 <canvas id="snow" aria-hidden="true"></canvas>
-<div class="icicles" aria-hidden="true"></div>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="flake" viewBox="0 0 24 24">
-    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <g><path d="M12 2V22"/><path d="M9.6 4.4L12 6.8 14.4 4.4"/><path d="M9.6 19.6L12 17.2 14.4 19.6"/></g>
-      <g transform="rotate(60 12 12)"><path d="M12 2V22"/><path d="M9.6 4.4L12 6.8 14.4 4.4"/><path d="M9.6 19.6L12 17.2 14.4 19.6"/></g>
-      <g transform="rotate(120 12 12)"><path d="M12 2V22"/><path d="M9.6 4.4L12 6.8 14.4 4.4"/><path d="M9.6 19.6L12 17.2 14.4 19.6"/></g>
-    </g>
-  </symbol>
-</svg>
 
 <div id="loginScreen">
   <form class="login-card" id="loginForm">
-    <div class="login-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2 4.8 13.4h5.9L9.8 22l9.4-12h-6.1L13.2 2z"/></svg></div>
-    <h1>HOME TEMPERATURE MONITOR</h1>
+    <h1>Home temperature monitor</h1>
     <div class="login-subtitle">Pico 2 W · Remote monitoring</div>
     <label for="loginUser">Username</label>
     <input id="loginUser" name="username" type="text" autocomplete="username"
@@ -683,8 +261,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <header>
   <div>
-    <h1><svg class="flake-icon" aria-hidden="true"><use href="#flake"/></svg>HOME TEMPERATURE MONITOR</h1>
-    <div class="subtitle">Pico 2 W · ThingSpeak public cloud data · V12</div>
+    <h1>Home temperature monitor</h1>
+    <div class="subtitle">Pico 2 W · ThingSpeak public cloud data · V14</div>
   </div>
 
   <div class="header-right">
@@ -699,43 +277,43 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <button id="refreshButton" onclick="loadData()">Refresh now</button>
     <button id="autoButton" onclick="toggleAuto()">Auto ON</button>
-    <button id="snowButton" onclick="toggleSnow()">❄ Snow ON</button>
+    <button id="snowButton" onclick="toggleSnow()">Snow off</button>
     <button id="logoutButton" onclick="logout()">Logout</button>
   </div>
 </header>
 
-<div class="section-title">LIVE MONITORING</div>
+<div class="section-title">Live monitoring</div>
 
 <div class="grid">
   <div class="card c-cyan">
-    <div class="card-label">PT100 TEMPERATURE</div>
+    <div class="card-label">PT100 temperature</div>
     <div><span class="temperature" id="temp1">--</span><span class="unit">°C</span></div>
     <span class="trend" id="trend1"></span>
     <div class="card-bottom" id="sensor1Status">Waiting for data</div>
   </div>
 
   <div class="card c-green">
-    <div class="card-label">SHT30 TEMPERATURE</div>
+    <div class="card-label">SHT30 temperature</div>
     <div><span class="temperature" id="temp2">--</span><span class="unit">°C</span></div>
     <span class="trend" id="trend2"></span>
     <div class="card-bottom" id="sensor2Status">Waiting for data</div>
   </div>
 
   <div class="card c-blue">
-    <div class="card-label">HUMIDITY</div>
+    <div class="card-label">Humidity</div>
     <div><span class="temperature" id="humidity">--</span><span class="unit">%</span></div>
     <span class="trend" id="trend3"></span>
     <div class="card-bottom" id="sensor3Status">Waiting for data</div>
   </div>
 
   <div class="card">
-    <div class="card-label">WI-FI QUALITY</div>
+    <div class="card-label">Wi-Fi quality</div>
     <div class="value-large neutral" id="wifiQuality">--</div>
     <div class="card-bottom">Based on Pico Wi-Fi signal</div>
   </div>
 
   <div class="card">
-    <div class="card-label">THINGSPEAK CONNECTION</div>
+    <div class="card-label">ThingSpeak connection</div>
     <div class="value-large neutral" id="cloudStatus">--</div>
     <div class="card-bottom" id="cloudDetail">Waiting for cloud data</div>
   </div>
@@ -744,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <div id="staleBanner" class="warning-banner critical"></div>
 <div id="warningBanner" class="warning-banner"></div>
 
-<div class="section-title">HISTORY</div>
+<div class="section-title">History</div>
 
 <div class="panel">
   <div class="panel-heading">
@@ -758,11 +336,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   <div class="legend">
     <div class="legend-item">
-      <span class="legend-line" style="background:#42d9f5"></span>
+      <span class="legend-line" style="background:#e3a73b"></span>
       PT100
     </div>
     <div class="legend-item">
-      <span class="legend-line" style="background:#7de3a5"></span>
+      <span class="legend-line" style="background:#6fa3c7"></span>
       SHT30
     </div>
   </div>
@@ -785,13 +363,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   <div class="legend">
     <div class="legend-item">
-      <span class="legend-line" style="background:#8fa8ff"></span>
+      <span class="legend-line" style="background:#8fb59a"></span>
       Relative humidity (SHT30)
     </div>
   </div>
 </div>
 
-<div class="section-title">RECENT READINGS</div>
+<div class="section-title">Recent readings</div>
 
 <div class="panel">
   <div class="panel-heading">
@@ -803,22 +381,62 @@ document.addEventListener("DOMContentLoaded", () => {
     <table>
       <thead>
         <tr>
-          <th>TIME</th>
-          <th>ENTRY</th>
+          <th>Time</th>
+          <th>Entry</th>
           <th>PT100</th>
           <th>SHT30</th>
-          <th>HUMIDITY</th>
-          <th>WI-FI</th>
+          <th>Humidity</th>
+          <th>Wi-Fi</th>
+          <th>Upload</th>
         </tr>
       </thead>
       <tbody id="readingTable">
-        <tr><td colspan="6">Waiting for data...</td></tr>
+        <tr><td colspan="7">Waiting for data...</td></tr>
       </tbody>
     </table>
   </div>
 </div>
 
-<div class="section-title">FREEZE PROTECTION SETTINGS</div>
+<div class="section-title">Event log</div>
+
+<div class="panel">
+  <div class="panel-heading">
+    <h2>Pico event log</h2>
+    <span class="panel-note" id="eventInfo">Waiting for data</span>
+  </div>
+
+  <div class="chips" id="eventChips"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Type</th>
+          <th>What happened</th>
+          <th>Entry</th>
+        </tr>
+      </thead>
+      <tbody id="eventTable">
+        <tr><td colspan="4">Waiting for data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="setting-help">
+    The same events as on the Pico's own web page: restarts, Wi-Fi drops, sensor
+    problems, program errors and upload problems. Firmware v11 sends them with the
+    next upload that gets through, so the time is the Pico's own estimate and can
+    be a minute or two off. Click a type above to filter.
+    A power loss cannot be reported by the Pico itself. It shows as a NO DATA gap
+    followed by a restart with "power loss or manual reset". NO DATA is also
+    shown when the Wi-Fi was down for longer than 12 minutes.
+    A lost upload is reported by the next entry that gets through.
+    Restarts before firmware v11 are found from the Pico uptime dropping.
+  </div>
+</div>
+
+<div class="section-title">Freeze protection settings</div>
 
 <div class="panel">
   <div class="settings-grid">
@@ -845,48 +463,47 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 </div>
 
-<div class="section-title">SYSTEM HEALTH</div>
+<div class="section-title">System health</div>
 
 <div class="system-grid">
   <div class="card">
-    <div class="card-label">LAST CLOUD ENTRY</div>
+    <div class="card-label">Last cloud entry</div>
     <div class="system-value" id="lastReading">--</div>
     <div class="card-bottom" id="lastAge">Timestamp from ThingSpeak</div>
   </div>
 
   <div class="card">
-    <div class="card-label">PICO UPTIME</div>
+    <div class="card-label">Pico uptime</div>
     <div class="system-value neutral" id="picoUptime">Waiting for firmware data</div>
     <div class="card-bottom">Time since Pico last restarted</div>
   </div>
 
   <div class="card">
-    <div class="card-label">FAILED UPLOAD COUNT</div>
+    <div class="card-label">Failed upload count</div>
     <div class="system-value neutral" id="failedUploads">Waiting for firmware data</div>
-    <div class="card-bottom">Failed upload cycles reported by Pico</div>
+    <div class="card-bottom" id="failedDetail">Failed upload cycles reported by Pico</div>
   </div>
 
   <div class="card">
-    <div class="card-label">LAST RESTART REASON</div>
+    <div class="card-label">Last restart reason</div>
     <div class="system-value neutral" id="restartReason">Waiting for firmware data</div>
-    <div class="card-bottom">Normal power-up or watchdog reset</div>
+    <div class="card-bottom" id="restartWhen">Normal power-up or watchdog reset</div>
   </div>
 
   <div class="card">
-    <div class="card-label">RESTARTS IN RANGE</div>
+    <div class="card-label">Restarts in range</div>
     <div class="system-value neutral" id="restartCount">--</div>
     <div class="card-bottom" id="restartDetail">Counted from drops in Pico uptime</div>
   </div>
 </div>
 
 <div class="footer">
-  HOME TEMPERATURE MONITOR · V12 · Data provided by ThingSpeak
-  <div id="lastRefresh" style="margin-top:6px">Not yet refreshed</div>
+  Home temperature monitor · V14 · Data provided by ThingSpeak
+  <div id="lastRefresh" style="margin-top:4px">Not yet refreshed</div>
 </div>
 
 </div>
 
-<div class="drift" aria-hidden="true"></div>
 
 <script>
 /* -------------------------------------------------------
@@ -901,6 +518,9 @@ const CHANNEL_ID = "3560041";
    STALE_MINUTES means the Pico has probably stopped. */
 const MAX_RESULTS = 8000;
 const STALE_MINUTES = 15;
+/* A gap between two entries longer than this is shown as NO DATA in the
+   event log (uploads are 5 minutes apart, one lost entry = 10 minutes). */
+const GAP_MINUTES = 12;
 const REFRESH_INTERVAL = 60000;
 const RANGE_OPTIONS = [12, 24, 168];
 const savedRange = Number(localStorage.getItem("htm_range_hours"));
@@ -976,7 +596,7 @@ async function loadData() {
   button.textContent = "Refreshing...";
 
   const base = `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds`;
-  const query = `minutes=${HISTORY_HOURS * 60}` + `&results=${MAX_RESULTS}`;
+  const query = `minutes=${HISTORY_HOURS * 60}` + `&results=${MAX_RESULTS}` + `&status=true`;
 
   try {
     /* The range request feeds the graphs and statistics.
@@ -984,7 +604,7 @@ async function loadData() {
        even when the selected range contains no entries at all. */
     const [rangeResponse, lastResponse] = await Promise.all([
       fetch(`${base}.json?${query}`, { cache: "no-store" }),
-      fetch(`${base}/last.json`, { cache: "no-store" })
+      fetch(`${base}/last.json?status=true`, { cache: "no-store" })
     ]);
 
     if (!rangeResponse.ok || !lastResponse.ok) {
@@ -1002,10 +622,13 @@ async function loadData() {
     latestFeeds = data.feeds || [];
     latestFeed = last;
 
+    eventList = collectEvents();
+
     updateConnection(true);
     updateDashboard();
     updateGraph();
     updateTable();
+    drawEvents();
     updateStale();
 
     document.getElementById("lastRefresh").textContent =
@@ -1136,6 +759,7 @@ function updateDashboard() {
   }
 
   renderRestarts();
+  renderUploadStatus();
   updateWarnings();
 }
 
@@ -1194,58 +818,408 @@ function renderStats(field, statusId, trendId, epsilon) {
     : (change > 0 ? "▲ +" : "▼ −") + Math.abs(change).toFixed(1) + " in 1 h";
 }
 
-function renderRestarts() {
-  /* Field 7: reason reported by the Pico at boot (1 = watchdog, 0 = normal) */
-  const reason = validNumber(latestFeed.field7);
-  const reasonElement = document.getElementById("restartReason");
+/* -------------------------------------------------------
+   UPLOAD STATUS TEXT (from firmware v10 and newer)
+   v10: "ok", "retry2:timeout", "lost:timeout,dns,rejected"
+   v11: the same, then events from the Pico's own log, each after a "~":
+        "ok~BOOT:power_on_or_manual:0:1~SENSOR:sht30_invalid:3:2"
+        Event = KIND:text:minutes_ago:repeat_count
+------------------------------------------------------- */
 
-  if (reason === null) {
-    reasonElement.textContent = "Not reported";
-    reasonElement.className = "system-value neutral";
-  } else if (reason === 1) {
-    reasonElement.textContent = "Watchdog restart";
-    reasonElement.className = "system-value okay";
-  } else {
-    reasonElement.textContent = "Normal start";
-    reasonElement.className = "system-value good";
+const REASON_TEXT = {
+  timeout: "no answer from ThingSpeak (timeout)",
+  dns: "DNS lookup failed",
+  conn: "connection error",
+  net: "network error",
+  other: "program error",
+  wifi: "Wi-Fi not connected",
+  rejected: "rejected by ThingSpeak"
+};
+
+function reasonText(tag) {
+  if (REASON_TEXT[tag]) return REASON_TEXT[tag];
+  const http = /^http(\d+)$/.exec(tag);
+  return http ? "HTTP " + http[1] + " error" : tag;
+}
+
+function parseUploadBase(text) {
+  if (text === "" || text === "ok") {
+    return { level: "ok", short: "OK", detail: "Clean upload" };
   }
 
-  /* A restart shows up as Pico uptime (field 4) dropping between entries */
-  let restarts = 0;
-  let watchdog = 0;
-  let reasonKnown = false;
-  let previous = null;
+  let lost = false;
+  let retry = null;
+  const details = [];
 
-  latestFeeds.forEach(feed => {
-    const uptime = validNumber(feed.field4);
-    if (uptime === null) return;
+  text.split("_").forEach(part => {
+    const colon = part.indexOf(":");
+    const kind = colon < 0 ? part : part.slice(0, colon);
+    const reasons = (colon < 0 ? "" : part.slice(colon + 1))
+      .split(",").filter(Boolean).map(reasonText).join(", ");
 
-    if (previous !== null && uptime < previous - 10) {
-      restarts++;
-
-      const bootReason = validNumber(feed.field7);
-      if (bootReason !== null) reasonKnown = true;
-      if (bootReason === 1) watchdog++;
+    if (kind === "lost") {
+      lost = true;
+      details.push("The entry before this one was lost. All attempts failed: " + reasons);
+    } else if (/^retry\d+$/.test(kind)) {
+      retry = kind.slice(5);
+      details.push("Worked on attempt " + retry + " after: " + reasons);
+    } else {
+      details.push(part);
     }
-
-    previous = uptime;
   });
 
+  if (lost && retry) return { level: "lost", short: "LOST + RETRY", detail: details.join(". ") };
+  if (lost) return { level: "lost", short: "LOST BEFORE", detail: details.join(". ") };
+  if (retry) return { level: "retry", short: "RETRY " + retry, detail: details.join(". ") };
+  return { level: "retry", short: "STATUS", detail: text };
+}
+
+function parseUploadStatus(raw) {
+  const full = (raw === null || raw === undefined) ? "" : String(raw).trim();
+  if (!full) return null;
+
+  /* Everything before the first "~" is the upload info (v10 format).
+     Every piece after it is one event from the Pico's log (v11). */
+  const pieces = full.split("~");
+  const st = parseUploadBase(pieces[0]);
+
+  st.events = pieces.slice(1).filter(Boolean).map(token => {
+    const f = token.split(":");
+    return {
+      kind: f[0],
+      text: f[1] || "",
+      ageMin: Number(f[2]) || 0,
+      count: Number(f[3]) || 1
+    };
+  });
+
+  return st;
+}
+
+function renderUploadStatus() {
+  const element = document.getElementById("failedDetail");
+  if (!element) return;
+
+  const st = latestFeed ? parseUploadStatus(latestFeed.status) : null;
+
+  if (!st) {
+    element.textContent = "Failed upload cycles reported by Pico";
+    return;
+  }
+
+  if (st.level === "ok") {
+    element.textContent = "Last upload: clean";
+  } else if (st.level === "lost") {
+    element.textContent = "Last upload: previous entry was lost";
+  } else {
+    element.textContent = "Last upload: " + st.short.toLowerCase();
+  }
+  element.title = st.detail;
+}
+
+/* -------------------------------------------------------
+   EVENT LOG
+   Combines four sources, newest first:
+   1. events sent by firmware v11 (restarts, Wi-Fi, sensor, errors)
+   2. upload retries / lost entries from the upload status text
+   3. gaps between entries (no data: power off, Wi-Fi down)
+   4. restarts found from the Pico uptime dropping (older firmware)
+------------------------------------------------------- */
+
+const EVENT_CATS = [
+  ["BOOT", "Restarts"], ["WIFI", "Wi-Fi"], ["SENSOR", "Sensor"],
+  ["UPLOAD", "Upload"], ["GAP", "No data"], ["ERROR", "Errors"]
+];
+const EVENT_TAG = {
+  BOOT: "RESTART", WIFI: "WI-FI", SENSOR: "SENSOR",
+  UPLOAD: "UPLOAD", GAP: "NO DATA", ERROR: "ERROR"
+};
+const EVENT_SHOW = 40;
+
+let eventList = [];
+let eventFilter = null;
+let eventStatusEntries = 0;
+
+function formatShort(ms) {
+  return new Date(ms).toLocaleString([], {
+    day: "2-digit", month: "2-digit",
+    hour: "2-digit", minute: "2-digit", hour12: false
+  });
+}
+
+function describeEvent(e) {
+  const t = e.text;
+  let m;
+
+  if (e.kind === "BOOT") {
+    if (t === "power_on_or_manual") {
+      return { cat: "BOOT", level: "info", boot: "power", short: "Power on / manual",
+        text: "Pico started after a power loss or a manual reset" };
+    }
+    if (t === "watchdog_not_planned") {
+      return { cat: "BOOT", level: "bad", boot: "watchdog", short: "Watchdog (unplanned)",
+        text: "Watchdog restart: the program stopped responding (this also happens while Thonny is connected)" };
+    }
+    if (t.indexOf("planned_") === 0) {
+      const why = t.slice(8);
+      const reason = why === "too_many_failed_cycles" ? "too many upload cycles failed in a row"
+        : why === "repeated_loop_errors" ? "repeated program errors"
+        : why.replace(/_/g, " ");
+      return { cat: "BOOT", level: "warn", boot: "planned", short: "Planned restart",
+        text: "Planned restart: " + reason };
+    }
+    return { cat: "BOOT", level: "info", boot: "other", short: "Restart",
+      text: "Pico started: " + t.replace(/_/g, " ") };
+  }
+
+  if (e.kind === "SENSOR") {
+    if (t === "pt100_invalid") {
+      return { cat: "SENSOR", level: "warn", text: "PT100 gave no valid readings (check the probe and its wiring)" };
+    }
+    if (t === "sht30_invalid") {
+      return { cat: "SENSOR", level: "warn", text: "SHT30 gave no valid readings (check the cable and connector)" };
+    }
+    if (t === "both_sensors_failed_upload_skipped") {
+      return { cat: "SENSOR", level: "bad", text: "Both temperature sensors failed, so the upload was skipped" };
+    }
+    m = /^sht30_errors_i2c(\d+)_crc(\d+)_of(\d+)$/.exec(t);
+    if (m) {
+      return { cat: "SENSOR", level: "warn",
+        text: "SHT30 had bad readings: " + m[1] + " bus errors and " + m[2] +
+              " checksum errors out of " + m[3] + " (cable or connection)" };
+    }
+    return { cat: "SENSOR", level: "warn", text: t.replace(/_/g, " ") };
+  }
+
+  if (e.kind === "WIFI") {
+    if (t === "not_connected_at_cycle_start") {
+      return { cat: "WIFI", level: "warn", text: "Wi-Fi was not connected when the measurement started" };
+    }
+    if (t === "reconnected") {
+      return { cat: "WIFI", level: "info", text: "Wi-Fi reconnected after a drop" };
+    }
+    return { cat: "WIFI", level: "warn", text: t.replace(/_/g, " ") };
+  }
+
+  if (e.kind === "ERROR") {
+    const detail = t.indexOf("main_loop_") === 0 ? t.slice(10) : t;
+    return { cat: "ERROR", level: "bad",
+      text: "Program error in the main loop: " + detail.replace(/_/g, " ") };
+  }
+
+  if (e.kind === "DROPPED") {
+    return { cat: "UPLOAD", level: "warn",
+      text: e.count + " older events were dropped (too many piled up while offline)" };
+  }
+
+  return { cat: "ERROR", level: "warn", text: e.kind + ": " + t.replace(/_/g, " ") };
+}
+
+function collectEvents() {
+  const list = [];
+  const seen = new Set();
+  const gapMs = GAP_MINUTES * 60000;
+
+  let prevTime = null;
+  let prevUptime = null;
+  eventStatusEntries = 0;
+
+  latestFeeds.forEach(feed => {
+    const t = new Date(feed.created_at).getTime();
+    if (!Number.isFinite(t)) return;
+
+    const st = parseUploadStatus(feed.status);
+    const uptime = validNumber(feed.field4);
+    const entry = feed.entry_id ?? "--";
+    let hasBoot = false;
+
+    if (st) eventStatusEntries++;
+
+    /* 3. gap since the previous entry */
+    if (prevTime !== null && t - prevTime > gapMs) {
+      list.push({
+        time: prevTime, cat: "GAP", level: "bad", entry: entry,
+        text: "No data for " + formatAge((t - prevTime) / 60000) +
+              " (" + formatShort(prevTime) + " to " + formatShort(t) + ")"
+      });
+    }
+
+    /* 2. upload retries and lost entries */
+    if (st && st.level !== "ok") {
+      list.push({
+        time: t, cat: "UPLOAD", level: st.level === "lost" ? "bad" : "warn",
+        entry: entry, text: st.detail
+      });
+    }
+
+    /* 1. events reported by the Pico */
+    if (st) {
+      st.events.forEach(e => {
+        const d = describeEvent(e);
+        const time = t - e.ageMin * 60000;
+        const key = e.kind + "|" + e.text + "|" + Math.round(time / 60000);
+
+        if (seen.has(key)) return;   /* same event sent twice by a retry */
+        seen.add(key);
+
+        if (e.kind === "BOOT") hasBoot = true;
+
+        list.push({
+          time: time, cat: d.cat, level: d.level, entry: entry,
+          boot: d.boot, short: d.short,
+          text: d.text + (e.count > 1 && e.kind !== "DROPPED" ? "  ×" + e.count : "")
+        });
+      });
+    }
+
+    /* 4. restart seen only as an uptime drop */
+    if (!hasBoot && prevUptime !== null && uptime !== null && uptime < prevUptime - 10) {
+      list.push({
+        time: t - uptime * 1000, cat: "BOOT", level: "info", entry: entry,
+        boot: "detected", short: "Restart (detected)",
+        text: "Pico restarted (found from the uptime counter, reason not reported)"
+      });
+    }
+
+    prevTime = t;
+    if (uptime !== null) prevUptime = uptime;
+  });
+
+  /* A gap that is still going on: no entry since the last one */
+  if (latestFeed) {
+    const lastTime = new Date(latestFeed.created_at).getTime();
+    const age = Date.now() - lastTime;
+
+    if (Number.isFinite(lastTime) && age > gapMs && (prevTime === null || lastTime >= prevTime)) {
+      list.push({
+        time: lastTime, cat: "GAP", level: "bad", entry: latestFeed.entry_id ?? "--",
+        text: "No data for " + formatAge(age / 60000) + " so far (since " +
+              formatShort(lastTime) + "). Still waiting for the Pico."
+      });
+    }
+  }
+
+  list.sort((a, b) => b.time - a.time);
+  return list;
+}
+
+function drawEvents() {
+  const table = document.getElementById("eventTable");
+  const info = document.getElementById("eventInfo");
+  const chips = document.getElementById("eventChips");
+  if (!table || !info || !chips) return;
+
   const label = HISTORY_HOURS === 168 ? "7 days" : HISTORY_HOURS + " hours";
+
+  chips.textContent = "";
+  EVENT_CATS.forEach(pair => {
+    const cat = pair[0];
+    const count = eventList.filter(e => e.cat === cat).length;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chip" + (eventFilter === cat ? " active" : "") +
+      (count === 0 ? " zero" : "");
+    button.appendChild(document.createTextNode(pair[1] + " "));
+
+    const number = document.createElement("b");
+    number.textContent = String(count);
+    button.appendChild(number);
+
+    button.addEventListener("click", () => {
+      eventFilter = eventFilter === cat ? null : cat;
+      drawEvents();
+    });
+    chips.appendChild(button);
+  });
+
+  const shown = eventFilter ? eventList.filter(e => e.cat === eventFilter) : eventList;
+  table.innerHTML = "";
+
+  if (shown.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.className = "good";
+    cell.textContent = eventFilter
+      ? "No events of this type in the last " + label
+      : "No events in the last " + label + ". All quiet.";
+    row.appendChild(cell);
+    table.appendChild(row);
+  }
+
+  shown.slice(0, EVENT_SHOW).forEach(ev => {
+    const row = document.createElement("tr");
+
+    const timeCell = document.createElement("td");
+    timeCell.className = "nowrap";
+    timeCell.textContent = formatShort(ev.time);
+
+    const tagCell = document.createElement("td");
+    const tag = document.createElement("span");
+    tag.className = "tag " + ev.level;
+    tag.textContent = EVENT_TAG[ev.cat] || ev.cat;
+    tagCell.appendChild(tag);
+
+    const textCell = document.createElement("td");
+    textCell.className = "ev-text";
+    textCell.textContent = ev.text;
+
+    const entryCell = document.createElement("td");
+    entryCell.className = "neutral";
+    entryCell.textContent = ev.entry;
+
+    row.append(timeCell, tagCell, textCell, entryCell);
+    table.appendChild(row);
+  });
+
+  info.textContent = eventList.length + " events in the last " + label +
+    (eventFilter ? " · showing " + shown.length : "") +
+    (shown.length > EVENT_SHOW ? " · newest " + EVENT_SHOW + " listed" : "");
+}
+
+function renderRestarts() {
+  /* Restarts come from the event list (newest first): BOOT events from
+     firmware v11, plus restarts found from the uptime counter. */
+  const boots = eventList.filter(e => e.cat === "BOOT");
+  const label = HISTORY_HOURS === 168 ? "7 days" : HISTORY_HOURS + " hours";
+
+  const reasonElement = document.getElementById("restartReason");
+  const whenElement = document.getElementById("restartWhen");
   const countElement = document.getElementById("restartCount");
   const detailElement = document.getElementById("restartDetail");
 
-  countElement.textContent = String(restarts);
-  countElement.className = "system-value " + (restarts === 0 ? "good" : "okay");
-
-  if (restarts === 0) {
-    detailElement.textContent = "No restarts in the last " + label;
-  } else if (reasonKnown) {
-    detailElement.textContent = watchdog + " by watchdog, " +
-      (restarts - watchdog) + " other · last " + label;
+  if (boots.length === 0) {
+    reasonElement.textContent = "None in range";
+    reasonElement.className = "system-value neutral";
+    whenElement.textContent = "No restart seen in the last " + label;
   } else {
-    detailElement.textContent = "Reason not reported for these · last " + label;
+    const last = boots[0];
+    reasonElement.textContent = last.short;
+    reasonElement.className = "system-value " +
+      (last.level === "bad" ? "bad" : last.level === "warn" ? "okay" : "good");
+    whenElement.textContent = formatShort(last.time);
   }
+
+  countElement.textContent = String(boots.length);
+  countElement.className = "system-value " + (boots.length === 0 ? "good" : "okay");
+
+  if (boots.length === 0) {
+    detailElement.textContent = "No restarts in the last " + label;
+    return;
+  }
+
+  const names = {
+    power: "power/manual", watchdog: "watchdog", planned: "planned",
+    other: "other", detected: "from uptime only"
+  };
+  const counts = {};
+  boots.forEach(b => { counts[b.boot] = (counts[b.boot] || 0) + 1; });
+
+  detailElement.textContent = Object.keys(names)
+    .filter(k => counts[k])
+    .map(k => counts[k] + " " + names[k])
+    .join(" · ") + " · last " + label;
 }
 
 function formatAge(minutes) {
@@ -1394,8 +1368,8 @@ function drawChart(canvasId, infoId, series, unit, isPercent) {
   });
 
   if (feeds.length < 2) {
-    ctx.fillStyle = "#91a0b8";
-    ctx.font = "13px Arial";
+    ctx.fillStyle = "#8b9299";
+    ctx.font = "13px ui-monospace, Consolas, monospace";
     ctx.textAlign = "center";
     ctx.fillText("Not enough data in this time range", width / 2, height / 2);
     info.textContent = feeds.length + " readings in this time range";
@@ -1438,10 +1412,10 @@ function drawChart(canvasId, infoId, series, unit, isPercent) {
   const yPosition = v => margin.top + (max - v) / (max - min) * plotHeight;
 
   /* Grid lines + one shared Y-axis on the left */
-  ctx.strokeStyle = "#263550";
+  ctx.strokeStyle = "#2a2e33";
   ctx.lineWidth = 1;
-  ctx.fillStyle = "#91a0b8";
-  ctx.font = "11px Arial";
+  ctx.fillStyle = "#8b9299";
+  ctx.font = "11px ui-monospace, Consolas, monospace";
   ctx.textAlign = "right";
 
   for (let i = 0; i <= 4; i++) {
@@ -1460,9 +1434,9 @@ function drawChart(canvasId, infoId, series, unit, isPercent) {
   series.forEach(s => {
     ctx.beginPath();
     ctx.strokeStyle = s.color;
-    ctx.lineWidth = 2.2;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
+    ctx.lineWidth = 1.75;
+    ctx.lineJoin = "miter";
+    ctx.lineCap = "butt";
 
     let started = false;
 
@@ -1493,8 +1467,8 @@ function drawChart(canvasId, infoId, series, unit, isPercent) {
             margin, plotHeight, width);
 
   /* Time labels */
-  ctx.fillStyle = "#91a0b8";
-  ctx.font = "10px Arial";
+  ctx.fillStyle = "#8b9299";
+  ctx.font = "10px ui-monospace, Consolas, monospace";
   ctx.textAlign = "center";
 
   const timeFormat = HISTORY_HOURS > 24
@@ -1531,7 +1505,7 @@ function drawHover(ctx, feeds, series, unit, xPos, yPos, m, plotHeight, width) {
 
   const x = xPos(new Date(nearest.created_at).getTime());
 
-  ctx.strokeStyle = "#9db4ff";
+  ctx.strokeStyle = "#8b9299";
   ctx.lineWidth = 1;
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
@@ -1549,7 +1523,7 @@ function drawHover(ctx, feeds, series, unit, xPos, yPos, m, plotHeight, width) {
 
     ctx.fillStyle = s.color;
     ctx.beginPath();
-    ctx.arc(x, yPos(value), 4, 0, Math.PI * 2);
+    ctx.arc(x, yPos(value), 3, 0, Math.PI * 2);
     ctx.fill();
 
     rows.push({
@@ -1559,7 +1533,7 @@ function drawHover(ctx, feeds, series, unit, xPos, yPos, m, plotHeight, width) {
   });
 
   const time = formatDate(nearest.created_at);
-  ctx.font = "12px Arial";
+  ctx.font = "12px ui-monospace, Consolas, monospace";
 
   const boxWidth = Math.max(
     ctx.measureText(time).width,
@@ -1571,23 +1545,23 @@ function drawHover(ctx, feeds, series, unit, xPos, yPos, m, plotHeight, width) {
   if (boxX + boxWidth > width - 4) boxX = x - 14 - boxWidth;
   const boxY = m.top + 6;
 
-  ctx.fillStyle = "#162238";
-  ctx.strokeStyle = "#9db4ff";
+  ctx.fillStyle = "#181b1e";
+  ctx.strokeStyle = "#8b9299";
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 8);
+  if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 2);
   else ctx.rect(boxX, boxY, boxWidth, boxHeight);
   ctx.fill();
   ctx.stroke();
 
   ctx.textAlign = "left";
-  ctx.fillStyle = "#9aabc3";
+  ctx.fillStyle = "#8b9299";
   ctx.fillText(time, boxX + 11, boxY + 20);
 
   rows.forEach((row, i) => {
     const y = boxY + 20 + 18 * (i + 1);
     ctx.fillStyle = row.color;
     ctx.fillRect(boxX + 11, y - 9, 8, 8);
-    ctx.fillStyle = "#edf4ff";
+    ctx.fillStyle = "#e6e8ea";
     ctx.fillText(row.text, boxX + 25, y);
   });
 }
@@ -1596,15 +1570,15 @@ function updateGraph() {
   drawChart(
     "temperatureChart", "graphInfo",
     [
-      { field: "field1", color: "#42d9f5", name: "PT100" },
-      { field: "field2", color: "#7de3a5", name: "SHT30" }
+      { field: "field1", color: "#e3a73b", name: "PT100" },
+      { field: "field2", color: "#6fa3c7", name: "SHT30" }
     ],
     "°C", false
   );
 
   drawChart(
     "humidityChart", "humidityInfo",
-    [{ field: HUMIDITY_FIELD, color: "#8fa8ff", name: "Humidity" }],
+    [{ field: HUMIDITY_FIELD, color: "#8fb59a", name: "Humidity" }],
     "%", true
   );
 }
@@ -1642,6 +1616,18 @@ function updateTable() {
       cell.textContent = value;
       row.appendChild(cell);
     });
+
+    const st = parseUploadStatus(feed.status);
+    const statusCell = document.createElement("td");
+    if (st) {
+      statusCell.textContent = st.short;
+      statusCell.className = st.level === "ok" ? "good" : (st.level === "lost" ? "bad" : "okay");
+      statusCell.title = st.detail;
+    } else {
+      statusCell.textContent = "--";
+      statusCell.className = "neutral";
+    }
+    row.appendChild(statusCell);
 
     table.appendChild(row);
   });
@@ -1816,7 +1802,7 @@ function logout() {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stored = localStorage.getItem("htm_snow");
 
-  let enabled = stored ? stored === "on" : !reduceMotion;
+  let enabled = stored === "on";
   let flakes = [];
   let width = 0, height = 0;
   let running = false;
@@ -1882,7 +1868,7 @@ function logout() {
   }
 
   function updateButton() {
-    button.textContent = enabled ? "❄ Snow ON" : "❄ Snow OFF";
+    button.textContent = enabled ? "Snow on" : "Snow off";
   }
 
   window.toggleSnow = function () {
