@@ -121,7 +121,7 @@ button.chip.zero { opacity: .5; }
 body:not(.logged-in) .container { display: none; }
 #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
 body.logged-in #loginScreen { display: none; }
-.login-card { width: 100%; max-width: 360px; padding: 24px 0 0; border-top: 2px solid var(--text); }
+.login-card { position: relative; z-index: 1; width: 100%; max-width: 360px; padding: 26px 28px 24px; background: var(--surface); border: 1px solid var(--line-strong); }
 .login-card h1 { font-size: 18px; margin-bottom: 4px; }
 .login-subtitle { color: var(--muted); font: 12px var(--mono); margin-bottom: 22px; }
 .login-card label { display: block; margin: 14px 0 6px; color: var(--muted); font-size: 12px; }
@@ -182,7 +182,6 @@ button.chip.active b { color: var(--bg); }
 .panel-heading h2 { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 
 .setting input, .login-card input { background: var(--bg); }
-.login-card { border-top: 2px solid var(--accent); }
 .login-card button { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .login-card button:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
 tbody tr:hover td { background: var(--bg); }
@@ -197,11 +196,49 @@ tbody tr:hover td.empty { background: transparent; }
 .chart-wrap::before {
   content: ""; position: absolute; top: 18px; right: 18px; bottom: 38px; left: 49px;
   pointer-events: none; opacity: var(--wall-strength);
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22128%22%20height%3D%22128%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23cfe6f2%22%20stroke-opacity%3D%220.34%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate%2814%2C14%29%20scale%281.25%29%22%3E%3Cpath%20transform%3D%22rotate%280%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%2860%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%28120%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%28180%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%28240%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%28300%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2884%2C84%29%20scale%280.75%29%22%3E%3Cpath%20transform%3D%22rotate%280%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%2860%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%28120%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%28180%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%28240%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3Cpath%20transform%3D%22rotate%28300%2012%2012%29%22%20d%3D%22M12%2012V2.2%20M12%207.2L9.2%204.6%20M12%207.2L14.8%204.6%20M12%2010.2L10.4%208.8%20M12%2010.2L13.6%208.8%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"); background-size: 128px 128px;
+  background-image: var(--wall-img); background-size: 960px 640px;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.35) 100%);
           mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.35) 100%);
 }
 .chart-wrap canvas { position: relative; z-index: 1; }
+/* ---------- V19: login page ---------- */
+body:not(.logged-in)::before { display: none; }
+#loginScreen { position: relative; overflow: hidden; }
+#loginScreen::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: var(--wall-img); background-size: 960px 640px; background-position: center;
+  opacity: .75;
+  -webkit-mask-image: radial-gradient(ellipse 65% 65% at 50% 50%, #000 25%, transparent 100%);
+          mask-image: radial-gradient(ellipse 65% 65% at 50% 50%, #000 25%, transparent 100%);
+}
+.login-card h1, .login-subtitle { text-align: center; }
+.login-dial { display: block; width: 104px; height: 104px; margin: 0 auto 16px; }
+.label-row { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 6px; }
+.label-row label { margin: 0; }
+.forgot { color: var(--accent); font-size: 12px; text-decoration: none; }
+.forgot:hover { text-decoration: underline; }
+
+/* ---------- V19: recent readings menu ---------- */
+.heading-right { display: flex; align-items: center; gap: 12px; }
+.menu { position: relative; }
+.menu > button { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; font: 12px var(--mono); color: var(--muted); }
+.chev { width: 5px; height: 5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+.menu-list { position: absolute; right: 0; top: calc(100% + 4px); min-width: 140px; background: var(--surface); border: 1px solid var(--line-strong); z-index: 5; }
+.menu-list button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; padding: 8px 12px; font: 12px var(--mono); color: var(--text); }
+.menu-list button + button { border-top: 1px solid var(--line); }
+.menu-list button:hover { background: var(--bg); }
+.menu-list button.active { color: var(--accent); }
+.table-wrap.scroll { max-height: 560px; overflow: auto; }
+.table-wrap.scroll th { position: sticky; top: 0; z-index: 1; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line-strong); border-bottom: 0; }
+/* ---------- V20: crystal wallpaper behind the whole dashboard ---------- */
+body.logged-in::after {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: var(--wall-img); background-size: 960px 640px; background-position: center;
+  opacity: .75;
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 30%, transparent 100%);
+          mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 30%, transparent 100%);
+}
+.container { position: relative; z-index: 1; }
 </style>
 
 <script>
@@ -298,17 +335,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <div id="loginScreen">
   <form class="login-card" id="loginForm">
+    <svg class="login-dial" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <g id="loginArm"><path d="M12 12V2.2 M12 7.2L9.2 4.6 M12 7.2L14.8 4.6 M12 10.2L10.4 8.8 M12 10.2L13.6 8.8"/></g>
+      </defs>
+      <g transform="rotate(-90 60 60)" fill="none">
+        <circle cx="60" cy="60" r="45.5" style="stroke:var(--line-strong)" stroke-width="5" stroke-dasharray="0.9 3.865" stroke-dashoffset="0.45"/>
+        <circle cx="60" cy="60" r="47.5" style="stroke:var(--muted)" stroke-width="9" stroke-dasharray="1.4 23.471" stroke-dashoffset="0.7"/>
+      </g>
+      <path d="M56.5 0.5H63.5L60 6Z" style="fill:var(--accent)"/>
+      <g fill="none" style="stroke:var(--accent)" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#loginArm" xlink:href="#loginArm" transform="translate(60 60) rotate(0) scale(3.3) translate(-12 -12)"/>
+        <use href="#loginArm" xlink:href="#loginArm" transform="translate(60 60) rotate(60) scale(3.3) translate(-12 -12)"/>
+        <use href="#loginArm" xlink:href="#loginArm" transform="translate(60 60) rotate(120) scale(3.3) translate(-12 -12)"/>
+        <use href="#loginArm" xlink:href="#loginArm" transform="translate(60 60) rotate(180) scale(3.3) translate(-12 -12)"/>
+        <use href="#loginArm" xlink:href="#loginArm" transform="translate(60 60) rotate(240) scale(3.3) translate(-12 -12)"/>
+        <use href="#loginArm" xlink:href="#loginArm" transform="translate(60 60) rotate(300) scale(3.3) translate(-12 -12)"/>
+      </g>
+    </svg>
     <h1>Home temperature monitor</h1>
     <div class="login-subtitle">Pico 2 W · Remote monitoring</div>
     <label for="loginUser">Username</label>
     <input id="loginUser" name="username" type="text" autocomplete="username"
            placeholder="Enter username" required>
-    <label for="loginPassword">Password</label>
+    <div class="label-row">
+      <label for="loginPassword">Password</label>
+      <a href="#" class="forgot" id="forgotLink" tabindex="-1">Forgot password?</a>
+    </div>
     <input id="loginPassword" name="password" type="password"
            autocomplete="current-password" placeholder="Enter password" required>
     <button type="submit">Login</button>
     <div id="loginMessage" role="alert"></div>
-    <div class="login-foot">Temperature monitoring system</div>
   </form>
 </div>
 
@@ -450,7 +507,18 @@ document.addEventListener("DOMContentLoaded", () => {
 <div class="panel">
   <div class="panel-heading">
     <h2>Latest ThingSpeak entries</h2>
-    <span class="panel-note" id="tableInfo">0 entries</span>
+    <div class="heading-right">
+      <span class="panel-note" id="tableInfo">0 entries</span>
+      <div class="menu" id="rowsMenu">
+        <button type="button" id="rowsButton" aria-haspopup="true" aria-expanded="false"><span id="rowsLabel">30 rows</span><span class="chev" aria-hidden="true"></span></button>
+        <div class="menu-list" id="rowsList" role="menu" hidden>
+          <button type="button" role="menuitem" data-rows="30">30 rows</button>
+          <button type="button" role="menuitem" data-rows="100">100 rows</button>
+          <button type="button" role="menuitem" data-rows="250">250 rows</button>
+          <button type="button" role="menuitem" data-rows="all">All loaded</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="table-wrap">
@@ -607,6 +675,7 @@ const WIFI_OKAY_LIMIT = -75;
 let autoRefresh = true;
 let refreshTimer = null;
 let latestFeeds = [];
+let rowLimit = 30;
 let latestFeed = null;
 let hoverTime = null;
 let view = null;
@@ -1009,10 +1078,9 @@ let eventFilter = null;
 let eventStatusEntries = 0;
 
 function formatShort(ms) {
-  return new Date(ms).toLocaleString([], {
-    day: "2-digit", month: "2-digit",
-    hour: "2-digit", minute: "2-digit", hour12: false
-  });
+  const d = new Date(ms);
+  return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + " " +
+    pad2(d.getHours()) + ":" + pad2(d.getMinutes());
 }
 
 function describeEvent(e) {
@@ -1790,7 +1858,10 @@ function updateOutdoor() {
 
 function updateTable() {
   const table = document.getElementById("readingTable");
-  const feeds = latestFeeds.slice(-30).reverse();
+  const feeds = rowLimit === Infinity
+    ? latestFeeds.slice().reverse()
+    : latestFeeds.slice(-rowLimit).reverse();
+  const frag = document.createDocumentFragment();
 
   table.innerHTML = "";
 
@@ -1830,12 +1901,60 @@ function updateTable() {
     }
     row.appendChild(statusCell);
 
-    table.appendChild(row);
+    frag.appendChild(row);
   });
 
+  table.appendChild(frag);
+
+  document.querySelector(".table-wrap").classList.toggle("scroll", feeds.length > 30);
+
   document.getElementById("tableInfo").textContent =
-    "Latest " + feeds.length + " of " + latestFeeds.length + " entries";
+    feeds.length >= latestFeeds.length
+      ? "All " + latestFeeds.length + " entries"
+      : "Latest " + feeds.length + " of " + latestFeeds.length + " entries";
 }
+
+function initRowsMenu() {
+  const menu = document.getElementById("rowsMenu");
+  const button = document.getElementById("rowsButton");
+  const list = document.getElementById("rowsList");
+  const label = document.getElementById("rowsLabel");
+  if (!menu) return;
+
+  function toLimit(v) { return v === "all" ? Infinity : Number(v); }
+
+  function sync() {
+    label.textContent = rowLimit === Infinity ? "All loaded" : rowLimit + " rows";
+    list.querySelectorAll("button").forEach(b => {
+      b.classList.toggle("active", toLimit(b.dataset.rows) === rowLimit);
+    });
+  }
+  function close() { list.hidden = true; button.setAttribute("aria-expanded", "false"); }
+  function open() { list.hidden = false; button.setAttribute("aria-expanded", "true"); }
+
+  try {
+    const saved = localStorage.getItem("htm_rows");
+    if (saved && ["30", "100", "250", "all"].includes(saved)) rowLimit = toLimit(saved);
+  } catch (e) {}
+  sync();
+
+  button.addEventListener("click", e => {
+    e.stopPropagation();
+    if (list.hidden) open(); else close();
+  });
+  list.addEventListener("click", e => {
+    const b = e.target.closest("button[data-rows]");
+    if (!b) return;
+    rowLimit = toLimit(b.dataset.rows);
+    try { localStorage.setItem("htm_rows", b.dataset.rows); } catch (err) {}
+    sync();
+    close();
+    updateTable();
+  });
+  document.addEventListener("click", e => { if (!menu.contains(e.target)) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+}
+initRowsMenu();
 
 function wifiQualityLabel(rssi) {
   if (rssi >= WIFI_GOOD_LIMIT) return "Good";
@@ -1847,22 +1966,17 @@ function wifiQualityLabel(rssi) {
    DATE FORMATTING - 24-HOUR CLOCK
 ------------------------------------------------------- */
 
+function pad2(n) { return String(n).padStart(2, "0"); }
+
 function formatDate(value) {
   if (!value) return "--";
 
-  const date = new Date(value);
+  const d = new Date(value);
 
-  if (isNaN(date.getTime())) return "--";
+  if (isNaN(d.getTime())) return "--";
 
-  return date.toLocaleString([], {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false
-  });
+  return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear() +
+    " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
 }
 
 /* -------------------------------------------------------
@@ -2097,6 +2211,61 @@ function logout() {
   resize();
   updateButton();
   if (enabled) start(); else canvas.style.display = "none";
+})();
+</script>
+<script>
+/* -------------------------------------------------------
+   SNOW-CRYSTAL WALLPAPER (charts + login page)
+   Scattered crystals with random position, size, rotation and
+   strength. Same seed = same picture on every visit.
+   Change SEED for a different scatter.
+------------------------------------------------------- */
+(function () {
+  var SEED = 7;
+  var W = 960, H = 640, COLS = 8, ROWS = 5;
+  var CW = W / COLS, CH = H / ROWS;
+  var ARM = "M12 12V2.2M12 7.2L9.2 4.6M12 7.2L14.8 4.6M12 10.2L10.4 8.8M12 10.2L13.6 8.8";
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var rnd = mulberry32(SEED);
+
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"' +
+    ' width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs><g id="c">';
+  for (var k = 0; k < 6; k++) {
+    svg += '<path transform="rotate(' + (k * 60) + ' 12 12)" d="' + ARM + '"/>';
+  }
+  svg += '</g></defs><g fill="none" stroke="#cfe6f2" stroke-linecap="round" stroke-linejoin="round">';
+
+  for (var r = 0; r < ROWS; r++) {
+    for (var c = 0; c < COLS; c++) {
+      if (rnd() < 0.22) continue;                    // leave some cells empty
+      var sc = 0.5 + rnd() * 0.9;                    // size
+      var rad = 9.8 * sc + 2;
+      var x = c * CW + rad + rnd() * (CW - 2 * rad);
+      var y = r * CH + rad + rnd() * (CH - 2 * rad);
+      var rot = Math.round(rnd() * 60);
+      var op = (0.16 + rnd() * 0.22).toFixed(2);     // strength
+      svg += '<use xlink:href="#c" href="#c" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) +
+        ') rotate(' + rot + ') scale(' + sc.toFixed(2) + ') translate(-12 -12)"' +
+        ' stroke-opacity="' + op + '" stroke-width="' + (1 / sc).toFixed(2) + '"/>';
+    }
+  }
+  svg += '</g></svg>';
+
+  document.documentElement.style.setProperty(
+    "--wall-img", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
+  );
+
+  /* Fake "Forgot password?" link: does nothing, on purpose */
+  var forgot = document.getElementById("forgotLink");
+  if (forgot) forgot.addEventListener("click", function (e) { e.preventDefault(); });
 })();
 </script>
 </body>
